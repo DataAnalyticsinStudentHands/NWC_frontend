@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react'
-import video_placeholder from "./res/video_placeholder.png"
+import { useState, useEffect, useMemo } from 'react'
 import oral_histories_bannerpic from './res/oral_histories_bannerpic.png';
 import oral_histories_button from "../../assets/res/button-oral-histories.png";
 import bible_women from './res/bible_women.png'
@@ -8,11 +7,10 @@ import pro_plan_progress from './res/pro_plan_progress.png'
 import { Banner } from "../../Components/Banner";
 import { Stack } from "../../Components/Stack";
 import { Typography } from "../../Components/Typography"
-// import InfoVideo from "../../Components/Avalon/InfoVideo"
 import Card from './components/Card'
 import { Pagination } from '../ResearchingNWC/Components/Pagination';
 import { Search } from '../../Components/SearchBox/Search';
-// import { StateSelect } from '../../Components/StateSelect/StateSelect';
+import { StateSelect } from '../../Components/StateSelect/StateSelect';
 import stateTerritories from '../../assets/stateTerritories.json';
 
 //import explore oral history resources
@@ -55,19 +53,7 @@ import Blob9 from './res/explore/Blob 9.svg?react';
 import Blob10 from './res/explore/Blob 10.svg?react';
 import Blob11 from './res/explore/Blob 11.svg?react';
 
-function OralHistories() {
-
-    const [state, setState] = useState({
-        bannerText: '',
-        imgCredit: '',
-        ReflectionsText: '',
-        exploreText: '',
-        Reflections_VideoURL1: '',
-        Reflections_VideoURL2: '',
-        state: '',
-    });
-
-    const tabs = [
+const tabs = [
     { name: "DELEGATES & ALTERNATES", icon: da_icon, Blob: DaBlob, activeColor: "#B32525", roles: ["Delegate", "Alternate"] },
     { name: "DELEGATES AT LARGE", icon: dal_icon, Blob: DalBlob, activeColor: "#00779D", roles: ["Delegate-at-Large"] },
     { name: "EXHIBITORS", icon: exhibitor_icon, Blob: ExhibitorBlob, activeColor: "#FFD048", roles: ["Exhibitor"] },
@@ -79,184 +65,184 @@ function OralHistories() {
     { name: "PAID STAFF MEMBERS", icon: staff_icon, Blob: StaffBlob, activeColor: "#FFD046", roles: ["Paid Staff Member"] },
     { name: "TORCH RELAY RUNNERS", icon: torch_icon, Blob: TorchBlob, activeColor: "#615FBF", roles: ["Torch Relay Runner"] },
     { name: "VOLUNTEERS", icon: volunteers_icon, Blob: VolunteersBlob, activeColor: "#CB4E28", roles: ["Volunteer"] },
-    ];
+];
 
-    const borders = [Border1, Border2, Border3, Border4, Border5, Border6];
-    const blobs = [Blob1, Blob2, Blob3, Blob4, Blob6, Blob7, Blob8, Blob9, Blob10, Blob11];
+const borders = [Border1, Border2, Border3, Border4, Border5, Border6];
+const blobs = [Blob1, Blob2, Blob3, Blob4, Blob6, Blob7, Blob8, Blob9, Blob10, Blob11];
+const stateCodes = Object.values(stateTerritories).map((state) => state.stateCode);
 
+const normalize = (value) => typeof value === "string" ? value.trim().toLowerCase() : "";
 
+const getMatchingTab = (personRole, targetTab) => {
+    const personRoles = personRole?.split(",").map(normalize).filter(Boolean) ?? [];
+    const tabsToMatch = targetTab ? [targetTab] : tabs;
+
+    return tabsToMatch.find((tab) =>
+        tab.roles.some((tabRole) =>
+            personRoles.some((role) =>
+                role.includes(normalize(tabRole)) ||
+                normalize(tabRole).includes(role)
+            )
+        )
+    );
+};
+
+function OralHistories() {
+    const [content, setContent] = useState({
+        bannerText: '',
+        imgCredit: '',
+        exploreText: '',
+    });
     const [activeTab, setActiveTab] = useState('All');
     const [searchTerm, setSearchTerm] = useState("");
+    const [selectedStates, setSelectedStates] = useState([]);
     const [people, setPeople] = useState([]);
-    const [states, setStates] = useState([]);
-    const stateNameToCode = Object.values(stateTerritories).reduce((acc, state) => {
-        acc[state.state] = state.stateCode;
-        return acc;
-    }, {});
-    // const [selectedStates, setSelectedStates] = useState([]);
+    const [peopleStatus, setPeopleStatus] = useState("loading");
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 6;
 
     useEffect(() => {
-        fetch(`${import.meta.env.VITE_API_URL}/api/content-discover-stories?populate=*`)
-        .then((res) => res.json())
-        .then((data) => {
-            const mapped = data.data.map((person) => ({
-            name: person.attributes.name,
-            role: person.attributes.role,
-            state: stateNameToCode[person.attributes.state] || null,
-            description:
-                "Collection/Library/Repository Lorem ipsum dolor sit amet...Collection/Library/Repository",
-            profilepic: person.attributes.profilepic?.data  ? `${import.meta.env.VITE_API_URL}${person.attributes.profilepic.data.attributes.url}` : null,
-            blobIndex: Math.floor(Math.random() * blobs.length)
-            }));
-            setPeople(mapped);
-        });
+        const controller = new AbortController();
+
+        async function fetchPeople() {
+            try {
+                const response = await fetch(
+                    `${import.meta.env.VITE_API_URL}/api/content-discover-stories?populate=*`,
+                    { signal: controller.signal }
+                );
+                if (!response.ok) {
+                    throw new Error(`Discover stories request failed (${response.status})`);
+                }
+
+                const result = await response.json();
+                if (!Array.isArray(result.data)) {
+                    throw new Error("Discover stories response did not contain a data array");
+                }
+
+                setPeople(result.data.map((person) => {
+                    const attributes = person.attributes ?? {};
+                    return {
+                        id: person.id,
+                        name: attributes.name || [attributes.firstname, attributes.lastname].filter(Boolean).join(" "),
+                        role: attributes.role ?? "",
+                        state: attributes.state ?? "",
+                        description: "Collection/Library/Repository Lorem ipsum dolor sit amet...Collection/Repository",
+                        blobIndex: Math.floor(Math.random() * blobs.length),
+                    };
+                }));
+                setPeopleStatus("loaded");
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    setPeopleStatus("error");
+                    console.error("Unable to load oral history participants:", error);
+                }
+            }
+        }
+
+        fetchPeople();
+        return () => controller.abort();
     }, []);
+
+    const filteredPeople = useMemo(() => {
+        const selectedTab = tabs.find((tab) => tab.name === activeTab);
+        const query = normalize(searchTerm);
+
+        return people.filter((person) => {
+            const matchesTab = !selectedTab || getMatchingTab(person.role, selectedTab) === selectedTab;
+            const matchesSearch = !query || normalize(person.name).includes(query);
+            const matchesState = selectedStates.length === 0 || selectedStates.some(
+                (state) => normalize(state.value) === normalize(person.state) ||
+                    normalize(state.label) === normalize(person.state)
+            );
+            return matchesTab && matchesSearch && matchesState;
+        });
+    }, [activeTab, people, searchTerm, selectedStates]);
 
     useEffect(() => {
-        async function fetchAvailableStates() {
-            try {
-            const response = await fetch(
-                `${import.meta.env.VITE_API_URL}/api/content-discover-stories?fields=state&pagination[pageSize]=1000`
-            );
-            const data = await response.json();
-            const states = [
-                ...new Set(
-                    data.data
-                        .map((person) =>
-                            stateNameToCode[person.attributes.state]
-                        )
-                        .filter(Boolean)
-                )
-            ];
-
-            setStates(states);
-            } catch (error) {
-            console.error("Error fetching available states:", error);
-            }
-    }
-
-    fetchAvailableStates();
-    }, []);
-    console.log(states)
-    
-    const normalize = (str) =>
-        str?.trim().toLowerCase();
-
-    const filteredPeople =
-        people
-            .filter((person) => {
-                // TAB FILTER
-                if (activeTab === "All") return true;
-
-                const selectedTab = tabs.find(
-                    (tab) => tab.name === activeTab
-                );
-
-                if (!selectedTab) return false;
-
-                const personRoles = person.role
-                    ?.split(",")
-                    .map((role) => normalize(role));
-
-                const matchesTab = selectedTab.roles.some((tabRole) =>
-                    personRoles?.some(
-                        (personRole) =>
-                            personRole.includes(normalize(tabRole)) ||
-                            normalize(tabRole).includes(personRole)
-                    )
-                );
-
-                return matchesTab;
-            })
-        //     .filter((person) => {
-        //         // SEARCH FILTER
-        //         if (!searchTerm.trim()) return true;
-
-        //         return person.name
-        //             ?.toLowerCase()
-        //             .includes(searchTerm.toLowerCase());
-        //     })
-        //             .filter((person) => {
-        //         if (selectedStates.length === 0) return true;
-
-        //         const selectedCodes = selectedStates.map(
-        //             (s) => s.value
-        //         );
-
-        //         return selectedCodes.includes(person.state);
-        // });
+        setCurrentPage(1);
+    }, [activeTab, searchTerm, selectedStates]);
 
     const offset = (currentPage - 1) * itemsPerPage;
 
-    const currentItems = filteredPeople.slice(
-        offset,
-        offset + itemsPerPage
-    );
+    const currentItems = filteredPeople.slice(offset, offset + itemsPerPage);
 
     const pageCount = Math.ceil(filteredPeople.length / itemsPerPage);
 
-    const handlePageClick = (selected) => {
-    setCurrentPage(selected.selected + 1); // +1 if you want currentPage to be 1-indexed
-    };  
+    const handlePageClick = ({ selected }) => {
+        setCurrentPage(selected + 1);
+    };
 
     const handleTabClick = (tabName) => {
-    setActiveTab(tabName);
-    setCurrentPage(1);
+        setActiveTab(tabName);
     };
-    
-    useEffect(() => {
-		fetch([import.meta.env.VITE_API_URL, 'api/content-oral-history?populate=*'].join('/'))
-			.then((res) => res.json())
-			.then((data) => {
-				const {
-					data: {
-						attributes: {
-							BannerText,
-							BannerImage_Credit,
-                            ReflectionsText,
-                            ExploreText,
-                            Reflections_VideoURL1,
-                            Reflections_VideoURL2,
-						},
-					},
-				} = data;
-                setState({
-                    bannerText: BannerText,
-                    imgCredit: BannerImage_Credit,
-                    ReflectionsText: ReflectionsText,
-                    exploreText: ExploreText,
-                    Reflections_VideoURL1: Reflections_VideoURL1 || video_placeholder,
-                    Reflections_VideoURL2: Reflections_VideoURL2 || video_placeholder,
-                  });
 
-			});
-        }, [])
+    const handleStateSelect = (states) => {
+        setSelectedStates(states ?? []);
+    };
+
+    const selectedTab = tabs.find((tab) => tab.name === activeTab);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        async function fetchPageContent() {
+            try {
+                const response = await fetch(
+                    `${import.meta.env.VITE_API_URL}/api/content-oral-history?populate=*`,
+                    { signal: controller.signal }
+                );
+                if (!response.ok) {
+                    throw new Error(`Oral history page content request failed (${response.status})`);
+                }
+
+                const result = await response.json();
+                const attributes = result.data?.attributes;
+                if (!attributes) {
+                    throw new Error("Oral history response did not contain page content");
+                }
+
+                setContent({
+                    bannerText: attributes.BannerText ?? "",
+                    imgCredit: attributes.BannerImage_Credit ?? "",
+                    exploreText: attributes.ExploreText ?? "",
+                });
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    console.error("Unable to load oral history page content:", error);
+                }
+            }
+        }
+
+        fetchPageContent();
+        return () => controller.abort();
+    }, []);
 
     return (
+        <main className="oral-histories-page">
         <Stack direction='column' spacing={10}>
             {/* BANNER */}
             <Banner
                 imgLeft={oral_histories_button}
-                text={state.bannerText}
+                text={content.bannerText}
                 imgRight={oral_histories_bannerpic}
-                imgCredit={state.imgCredit}
+                imgCredit={content.imgCredit}
             />
             {/* EXPLORE ORAL HISTORIES */}
             <Stack direction='column' gap={4} margin={'5% 5% 5% 5%'} className="OralHistories_NWC_container">
                 <Stack direction='row' className='item'>
                     <div className="item-right">
-                        <Typography type="heading-2" paddingLR="0" paddingTB="0" fontSize="64"> Explore Oral Histories </Typography>
-                        <Typography type="paragraph-2" paddingLR="0" fontSize="18"> {state.exploreText} </Typography>
+                        <Typography type="heading-2" paddingLR={0} paddingTB={0} fontSize={64}>Explore Oral Histories</Typography>
+                        <Typography type="paragraph-2" paddingLR={0} fontSize={18}>{content.exploreText}</Typography>
                     </div>
                 </Stack>
             </Stack>
-            <div className="tab-container">
+            <section className="tab-container" aria-label="Explore oral history participants">
                 {/* Top-Left "All" Button */}
                     <button
+                        type="button"
                         className={`tab-button all-tab ${activeTab === 'All' ? 'active' : ''}`}
                         onClick={() => handleTabClick('All')}
+                        aria-pressed={activeTab === 'All'}
                     >
                         All
                     </button>
@@ -264,11 +250,14 @@ function OralHistories() {
             <div className="tab-column left">
             {tabs.slice(0, 6).map((tab) => (
                 <button
+                type="button"
                 key={tab.name}
                 className={`tab-button left-tab ${activeTab === tab.name ? 'active' : ''}`}
                 onClick={() => handleTabClick(tab.name)}
+                aria-pressed={activeTab === tab.name}
+                style={{ '--tab-accent': tab.activeColor }}
                 >
-                <div className="tab-icon-wrapper">
+                <div className="tab-icon-wrapper" aria-hidden="true">
 
                     <tab.Blob
                     className="tab-blob"
@@ -277,7 +266,7 @@ function OralHistories() {
 
                     <img
                     src={tab.icon}
-                    alt={`${tab.name} icon`}
+                    alt=""
                     className="tab-icon"
                     />
                 </div>
@@ -292,11 +281,14 @@ function OralHistories() {
             <div className="tab-column right">
             {tabs.slice(6).map((tab) => (
                 <button
+                type="button"
                 key={tab.name}
                 className={`tab-button right-tab ${activeTab === tab.name ? 'active' : ''}`}
                 onClick={() => handleTabClick(tab.name)}
+                aria-pressed={activeTab === tab.name}
+                style={{ '--tab-accent': tab.activeColor }}
                 >
-                <div className="tab-icon-wrapper">
+                <div className="tab-icon-wrapper" aria-hidden="true">
 
                     <tab.Blob
                     className="tab-blob"
@@ -305,7 +297,7 @@ function OralHistories() {
 
                     <img
                     src={tab.icon}
-                    alt={`${tab.name} icon`}
+                    alt=""
                     className="tab-icon"
                     />
                 </div>
@@ -317,134 +309,82 @@ function OralHistories() {
 
 
             <div className="card-grid-container">
-                <div className="search-select-container">
-                    <Search
-                        placeholder="Search by Name"
-                        value={searchTerm}
-                        onSearch={setSearchTerm}
-                        style={{
-                                border: "none",
-                                padding: "6px",
-                                fontSize: "24rem",
-                                width: "300px",
-                                marginTop: "5%",
-                                backgroundColor: "lightgray",
-                            }}
-                    />
-                    {/* <StateSelect
+                <div className="search-select-container oral-histories-controls">
+                    <div className="oral-histories-search">
+                        <span className="oral-histories-search-icon" aria-hidden="true" />
+                        <Search
+                            placeholder="Search by Name"
+                            value={searchTerm}
+                            onSearch={setSearchTerm}
+                        />
+                    </div>
+                    <div className="oral-histories-state-filter">
+                        <label className="oral-histories-filter-label" htmlFor="oral-histories-state-select">
+                            Filter by:
+                        </label>
+                        <StateSelect
+                            css="oral-histories-state-select"
+                            inputId="oral-histories-state-select"
+                            states={stateCodes}
                             selectedOptions={selectedStates}
-                            onSelect={setSelectedStates}
-                            states={states}   // IMPORTANT: use fetched states here
-                            css={{ container: base => ({ ...base, width: "max-content", minWidth: "100%", })}}
-                    /> */}
+                            onSelect={handleStateSelect}
+                            ariaLabel="Filter by state or territory"
+                        />
+                    </div>
                 </div>
                 <div className="card-grid">
-                {currentItems.map((p, index) => {
-                    const border = borders[index % borders.length]; 
-                    const randomBlob = blobs[p.blobIndex];
-                    
-                    //function for match icons with role
-                    const getParticipantTab = (personRole) => {
-                        const personRoles = personRole
-                            ?.split(",")
-                            .map((role) => normalize(role));
+                    {peopleStatus === "loading" ? (
+                        <p className="no-oral-history-results">Loading participants...</p>
+                    ) : peopleStatus === "error" ? (
+                        <p className="no-oral-history-results">Participants could not be loaded.</p>
+                    ) : currentItems.length > 0 ? currentItems.map((person, index) => {
+                        const matchingTab = getMatchingTab(person.role, selectedTab) ?? getMatchingTab(person.role);
+                        const cardTab = selectedTab ?? matchingTab;
 
-                        return tabs.find((tab) =>
-                            tab.roles.some((tabRole) =>
-                                personRoles?.some(
-                                    (personRole) =>
-                                        personRole.includes(normalize(tabRole)) ||
-                                        normalize(tabRole).includes(personRole)
-                                )
-                            )
+                        return (
+                            <Card
+                                key={person.id}
+                                name={person.name}
+                                description={person.description}
+                                blob={blobs[person.blobIndex]}
+                                blobColor={cardTab?.activeColor ?? "#B32525"}
+                                icon={cardTab?.icon}
+                                borderImage={borders[index % borders.length]}
+                            />
                         );
-                    };
-
-                    const matchingTab = getParticipantTab(p.role);
-
-                    const icon =
-                        activeTab === "All"
-                            ? matchingTab?.icon
-                            : tabs.find((tab) => tab.name === activeTab)
-                                ?.icon;
-
-                    
-                    // function for matching colors with role/tab
-                    const getParticipantColor = (personRole) => {
-                        const personRoles = personRole
-                            ?.split(",")
-                            .map((role) => normalize(role));
-
-                        const matchingTab = tabs.find((tab) =>
-                            tab.roles.some((tabRole) =>
-                                personRoles?.includes(normalize(tabRole))
-                            )
-                        );
-
-                        return matchingTab?.activeColor || "#B32525";
-                    };
-
-                    const activeColor =
-                        activeTab === "All"
-                            ? getParticipantColor(p.role)
-                            : tabs.find((tab) => tab.name === activeTab)
-                                ?.activeColor;
-
-                                    return (
-                                        <Card
-                                            key={p.id}
-                                            name={p.name}
-                                            role={p.role}
-                                            description={p.description}
-                                            blob={randomBlob}
-                                            blobColor={activeColor}
-                                            icon={icon} 
-                                            borderImage={border} 
-                                        />
-                                    );
-                                })}
+                    }) : (
+                        <p className="no-oral-history-results">No participants found.</p>
+                    )}
             </div>
             <div className="oral-histories-pagination">
-                <Pagination pageCount={pageCount} handlePageClick={handlePageClick} />
+                <Pagination
+                    key={`${activeTab}:${searchTerm}:${selectedStates.map((state) => state.value).join(',')}`}
+                    pageCount={pageCount}
+                    handlePageClick={handlePageClick}
+                />
             </div>
             </div>
-            </div>
+            </section>
 
-            <div className="AdvancedSearch_border">  </div>
-           { /*
-           EXPLORE ORAL HISTORIES 
-           <Stack direction='column' gap={4} margin={'5% 5% 5% 5%'} className="OralHistories_NWC_container">
-                    <ParticipantsTable cards={cards} roles={roles} />
-            </Stack>
-            */}
-            {/* <Stack direction='column' gap={4} margin={'5% 5% 5% 5%'} className="OralHistories_NWC_container">
-                <div className="reflection">
-                    <Typography type="heading-2" paddingLR="0" paddingTB="0"> Reflections </Typography>
-                    <Typography type="paragraph-2" paddingLR="10" paddingTB="1"> {state.ReflectionsText} </Typography>
-                </div>
-
-                <Stack direction='row' className='item'>
-                        <InfoVideo src={state.Reflections_VideoURL1}/>
-                        <InfoVideo src={state.Reflections_VideoURL2}/>
-                </Stack>
-            </Stack> */}
+            <div className="AdvancedSearch_border" />
 
             {/* BANNER 2 */}
             <Stack direction='column' margin={'5% 0 0 0'} className="OralHistories_Voice_container">
                 <div className="centered-text">
-                    <Typography color="primary.dark.turquoise" type="heading-1">Listening to <br></br> every voice</Typography>
+                    <Typography color="primary.dark.turquoise" type="heading-1">Listening to <br /> every voice</Typography>
                 </div>
                     <Stack direction='row' className='item'>
                         <div className="item-left">
-                            <img src={bible_women} alt="minority_rights_plank" />                     
+                            <img src={bible_women} alt="Women gathered at the 1977 National Women's Conference" />
                         </div>
                         <div className="item-right">
-                            <img src={pro_plan_progress} alt="minority_rights_plank" />
-                            <p>Photos by {state.imgCredit}</p>
+                            <img src={pro_plan_progress} alt="Women working together at the 1977 National Women's Conference" />
+                            <p>Photos by {content.imgCredit}</p>
                         </div>
                     </Stack>
             </Stack>
         </Stack>
+        </main>
     );
 }
 
