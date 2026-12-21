@@ -1,45 +1,66 @@
-.carousel-wrapper {
-  .slick-prev {
-    left: -160px; /* Adjust this value for horizontal positioning */
-    top: 50%; /* Center vertically */
-    transform: translateY(-350%); /* Center vertically */
-    position: absolute;
+.oral-histories-page .carousel-wrapper {
+  position: relative;
 
+  .slick-prev,
+  .slick-next {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transform: translateY(-50%);
+    cursor: pointer;
+
+    &::before {
+      display: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      opacity: 0.75;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+  }
+
+  .slick-prev {
+    left: -160rem;
   }
 
   .slick-next {
-    right: -30px; /* Adjust this value for horizontal positioning */
-    top: 50%; /* Center vertically */
-    transform: translateY(-350%); /* Center vertically */
-    position: absolute;
-  }
-
-  .slick-next:before {
-    opacity: 0;
-  }
-
-  .slick-prev:before {
-    opacity: 0;
-  }
-
-  .slick-next:hover {
-    opacity: .75;
-  }
-
-  .slick-prev:hover {
-    opacity: .75;
-  }
-
-  .slick-dots li.slick-active button:before {
-    color: #142F45;
-    font-size: 15px;
+    right: -30rem;
   }
 
   .slick-dots {
-    bottom: -80px;
-    // Add other styles here
+    bottom: -80rem;
+
+    li.slick-active button::before {
+      color: #142f45;
+      font-size: 15px;
+    }
   }
 }
 
+@media (max-width: 768px) {
+  .oral-histories-page .carousel-wrapper {
+    padding: 0 32px;
 
-  
+    .slick-prev {
+      left: 0;
+    }
+
+    .slick-next {
+      right: 0;
+    }
+
+    .slick-dots {
+      bottom: -32px;
+    }
+  }
+}

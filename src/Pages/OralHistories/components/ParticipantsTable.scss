@@ -1,109 +1,173 @@
-/* ParticipantsTable.scss */
-
-.header-cell {
-  font-size: 26rem;
-  display: flex;
-  align-items: center;
-  justify-content: center; /* Center-align both horizontally and vertically */
-  padding: 10rem;
-  &.bold .hoverable-text {
-    font-weight: bold; /* Make the text bold when the option is selected */
+.oral-history-participants {
+  .participant-role-filters {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12rem;
   }
 
-  .hoverable-text {
-    color: black; /* Change text color */
-    display: flex; /* Enable flexbox */
+  .role-page-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8rem;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    img {
+      display: block;
+      width: 32rem;
+      height: 32rem;
+      object-fit: contain;
+    }
   }
 
-  .hoverable-text:hover {
-    cursor: pointer; /* Change cursor to pointer on hover */
-    font-weight: bold; /* Make the text bold when the option is selected */
-  }
-}
+  .header-cell {
+    padding: 10rem;
+    border: 0;
+    background: transparent;
+    color: #000;
+    cursor: pointer;
+    font-size: 26rem;
 
-.participants-pagination {
-  font-size: calc(1vw + 16px);
-  font-family: var(--fontBabasNeue);
-}
-.participants-table {
+    &:hover,
+    &.bold {
+      font-weight: 700;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--colorDeepRed);
+      outline-offset: 3px;
+    }
+  }
+
+  .participants-pagination {
+    font-family: var(--fontBabasNeue);
+    font-size: calc(1vw + 16px);
+  }
+
+  .participants-table {
     display: flex;
     flex-direction: column;
-    border: 5px solid #000000;
-    padding: 16px;
     width: 100%;
+    padding: 16px;
+    border: 5px solid #000;
     font-size: 24px;
-  
+    box-sizing: border-box;
+
     .search-row {
-        display: flex;
-        margin-bottom: 2em; /* Add margin below the search-row */
-        .search-cell {
-          flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2em;
+      gap: 16px;
+    }
 
-          &.align-center {
-            display: flex;
-            justify-content: center;
-          }
-        }
+    .search-cell {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      gap: 12px;
+    }
 
-        .filter-text {
-          display:flex;
-          font-size: 26rem;
-          margin-right: 20rem;
-          padding-top: 35rem;
-          padding-bottom: 35rem;
-        }
+    .filter-text {
+      margin: 0;
+      font-size: 26rem;
+      white-space: nowrap;
+    }
 
-        .oral_history_select {
-          padding-top: 35rem;
-          padding-bottom: 35rem;
-        }
+    .oral_history_select {
+      min-width: 240px;
+    }
 
-        .button_search {
-          font-family: var(--fontBabasNeue);
-          background-color: var(--colorDeepRed); 
-          padding: 10rem 50rem;
-          color: white;
-          border-radius: 30rem;
-          font-size: 30rem;
-          margin-left: -20rem;
-        }
-    
-        .button_reset {
-          font-family: var(--fontBabasNeue);
-          background-color: var(--colorDarkBlue);
-          padding: 10rem 50rem;
-          color: white;
-          border-radius: 30rem;
-          font-size: 30rem;
-          margin-left: 50rem;
-        }
-      }
-  
+    .participant-search input {
+      min-width: 200px;
+      padding: 8px;
+    }
+
+    .button_search,
+    .button_reset {
+      padding: 10rem 50rem;
+      border: 0;
+      border-radius: 30rem;
+      color: #fff;
+      cursor: pointer;
+      font-family: var(--fontBabasNeue);
+      font-size: 30rem;
+      white-space: nowrap;
+    }
+
+    .button_search {
+      background-color: var(--colorDeepRed);
+    }
+
+    .button_reset {
+      background-color: var(--colorDarkBlue);
+    }
+
+    .discoverCards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      justify-items: center;
+      gap: 16px;
+    }
+
     .no-results {
-        text-align: center;
-        font-size: 25rem;
-        padding: 8px;
+      grid-column: 1 / -1;
+      padding: 8px;
+      font-size: 25rem;
+      text-align: center;
     }
-    
-    .participant-cell {
-        width: calc(25% - 16px); /* 25% of the container width, minus padding */
-        font-size: 25rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 8px;
-        margin-bottom: 16px; /* Add margin between participants */
-        white-space: nowrap;
-    }
-    
-    .participant_pic {
-        width: 220rem; /* Set a fixed width for the images */
-        height: 220rem; /* Set a fixed height for the images */
-        border-radius: 50%;
-        object-fit: cover;
-        margin-bottom: 1em;
-    }
-
+  }
 }
 
+@media (max-width: 768px) {
+  .oral-history-participants {
+    .participant-role-filters {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
+    .header-cell {
+      padding: 8px;
+      font-size: 14px;
+    }
+
+    .participants-table {
+      padding: 12px;
+      border-width: 2px;
+
+      .search-row,
+      .search-cell {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .filter-text {
+        font-size: 16px;
+      }
+
+      .oral_history_select,
+      .participant-search input {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .button_search,
+      .button_reset {
+        padding: 10px 20px;
+        border-radius: 24px;
+        font-size: 16px;
+      }
+    }
+  }
+}

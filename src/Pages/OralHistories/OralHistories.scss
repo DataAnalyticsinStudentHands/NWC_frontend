@@ -1,264 +1,571 @@
-.OralHistories_NWC_container {
-
-  .reflection {
-    		text-align: center;
-        margin-bottom: 2%;
-  }
-	.item {
-		align-items: center;
-
-}
-}
-
-.OralHistories_Featured_container {
-    display: flex;
-    flex-direction: column;
-    padding-top: 3%; 
-    padding-bottom: 5em; /* Adjust the em value as needed */
-    min-height: 100%;
-
-    .header-container {
-        font-size: 48px;
-        display: flex;
-        justify-content: center; /* Center horizontally */
-        align-items: center; /* Center vertically */
-        margin-bottom: 40rem;
+.oral-histories-page {
+  .OralHistories_NWC_container {
+    .item {
+      align-items: center;
     }
+  }
 
-}
-
-.OralHistories_Voice_container {
-    margin-bottom: 5em; /* to make space for footer */
+  .OralHistories_Voice_container {
+    position: relative;
     display: flex;
     flex-direction: column;
+    margin-bottom: 5em;
     background-color: $color-beige;
-    position: relative; /* Make the container a positioning context */
-
-    /* Add a red bottom border */
-    border-bottom: 30rem solid #B22524;
+    border-bottom: 30rem solid #b22524;
 
     .centered-text {
-        text-align: center;
-        font-size: 80rem;
-        padding: 1em;
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 1; /* Place the text on top of the images */
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      right: 0;
+      left: 0;
+      padding: 1em;
+      font-size: 80rem;
+      text-align: center;
     }
 
     .item {
+      position: relative;
+      display: flex;
+
+      .item-left,
+      .item-right {
+        position: relative;
         display: flex;
-        position: relative; /* Make the item a positioning context */
+        flex: 1;
+        flex-direction: column;
+        justify-content: flex-end;
+        width: 100%;
+        background-repeat: no-repeat;
+        background-size: 40%;
+        text-align: center;
 
-        .item-left,
-        .item-right {
-            flex: 1;
-            text-align: center;
-            position: relative; /* Make the item a positioning context */
-            width: 100%; /* Set width to 100% to take full width */
-            display: flex;
-            flex-direction: column;
-
-            /* Vertically align items at the bottom */
-            justify-content: flex-end;
-
-            /* Set background image and control size and position */
-            background-size: 40%; /* Adjust to your preference */
-            background-repeat: no-repeat; /* Prevent background images from repeating */
-            
-                img {
-                    width: 100%;
-                    object-fit: contain;
-                }
+        img {
+          width: 100%;
+          object-fit: contain;
         }
+      }
 
-        .item-left {
-            background-image: url("res/red_dots_decor.png");
+      .item-left {
+        background-image: url("res/red_dots_decor.png");
+      }
+
+      .item-right {
+        background-image: url("res/blue_dots_decor.png");
+        background-position: right top;
+
+        p {
+          position: absolute;
+          right: 0;
+          margin-bottom: 0;
+          padding: 0.5em 1em;
+          background-color: $color-blue-deep;
+          color: $color-beige;
+          font-family: $fontBabasNeue;
+          font-size: 40rem;
         }
-
-        .item-right {
-            background-image: url("res/blue_dots_decor.png");
-			background-position: right top; /* Align at the bottom right */
-
-            p {
-                font-size: 40rem;
-                padding: 0.5em 1em;
-                font-family: $fontBabasNeue;
-    
-                position: absolute;
-                right: 0;
-    
-                background-color: $color-blue-deep;
-                color: $color-beige;
-                margin-bottom: -0.01em
-            }
-        }
+      }
     }
-}
-
-.tab-container {
-  position: relative; 
-  display: flex;
-  justify-content: center; 
-  min-height: 1400rem; 
-  background-color: #fff;
-  margin: 2% 240rem 3% 240rem;
-  border: 4rem solid #000;
-  z-index: 1;
-}
-
-
-
-.tab-column {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  gap: 43rem;          
-  max-height: 100%;   
-
-  &.left {
-    left: -176rem;      // keep your left offset
-    align-items: flex-end;
   }
 
-  &.right {
-    right: -175rem;     // keep your right offset
-    align-items: flex-start;
-  }
-}
-
-
-.tab-button.active .tab-blob .blob-shape {
-  fill: currentColor;
-}
-
-.tab-button {
-  all: unset;
-  width: 130rem;     // fixed width
-  height: 160rem;    // fixed height for all tabs
-  text-align: center;
-  font-family: 'babas_neue', 'normal';
-  font-size: 22rem;
-  background-color: var(--colorDarkBlue);
-  color: white;
-  border: 4rem solid #000000;
-  padding: 20rem;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-
-  display: flex;
-  flex-direction: column; // 👈 stack icon above text
-  align-items: center;
-  justify-content: center;
-  gap: 10rem;
-
-  &:hover {
-    background-color: #235da3;
-  }
-
-  &.active {
-    background-color: #ffffff;
-    color: #000000;
-  }
-
-  &.left-tab {
-    border-radius: 25rem 0 0 25rem;
-    border-right: none;
-  }
-
-  &.right-tab {
-    border-radius: 0 25rem 25rem 0;
-    border-left: none;
-  }
-
-  /* 👇 new wrapper to isolate icon + blob */
-.tab-icon-wrapper {
-  position: relative;
-  width: 140rem;  // fixed width
-  height: 120rem; // fixed height
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-
-  /* 👇 blob sits behind icon */
- .tab-blob {
-  position: absolute;
-  width: 100%; // fit the wrapper
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
-
-
-  /* 👇 icon sits above blob */
-.tab-icon {
-  position: relative;
-  z-index: 1;
-  width: 70%;  // same width for all
-  height: 70%; // maintain aspect ratio
-  object-fit: contain;
-}
-
-  /* 👇 label text below icon */
-  .tab-text {
-    z-index: 2;
-  }
-}
-
-.all-tab {
-  position: absolute;
-  top: -98rem;       // adjust based on button height and spacing
-  left: -3rem;     // match your left tab column offset
-  width: 200rem;
-  height: 50rem;
-  font-size: clamp(16rem, 2vw, 30rem);
-  background-color: var(--colorDarkBlue);
-  color: white;
-  border-radius: 12rem;
-  text-align: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 25rem 25rem 0 0;
-  cursor: pointer;
-
-  &:hover {
-    background-color: #1e4a80;
-  }
-
-  &.active {
-    background-color: #ffffff;
-    color: #000000;
-  }
-  }
-
-.oral-histories-pagination {
-  margin-top: 130rem;
-}
-.oral-histories-pagination .Research-Pagination a {
-  font-family: var(--fontBabasNeue);
-  font-weight: 400;
-  font-size: 44rem;
-  line-height: 1.5em;
-  display: flex;
-  align-items: center;
-  color: #cadfee;
-  transition: 0.1s;
-  box-sizing: border-box;
-  padding: 0 0.25em;
-}
-
-.search-select-container {
+  .tab-container {
+    --frame-border-width: 5px;
+    position: relative;
+    z-index: 1;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
+    min-height: 1400rem;
+    margin: 2% 240rem 3%;
+    border: var(--frame-border-width) solid #000;
+    background-color: #fff;
+  }
+
+  .tab-column {
+    position: absolute;
+    top: calc(0rem - var(--frame-border-width));
+    display: flex;
+    flex-direction: column;
+    width: 160rem;
+    max-height: 100%;
+    gap: 30rem;
+
+    &.left {
+      left: -160rem;
+      bottom: calc(0rem - var(--frame-border-width));
+      align-items: flex-end;
+      justify-content: space-between;
+      max-height: none;
+    }
+
+    &.right {
+      right: -160rem;
+      align-items: flex-start;
+    }
+  }
+
+  .tab-button {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
     align-items: center;
-    width: calc(100% - 5em);
+    justify-content: center;
+    width: 160rem;
+    height: 200rem;
+    gap: 6rem;
+    margin: 0;
+    padding: 8rem;
+    border: 4rem solid #000;
+    background-color: var(--colorDarkBlue);
+    color: #fff;
+    box-sizing: border-box;
+    cursor: pointer;
+    font-family: 'babas_neue', 'normal';
+    font-size: 22rem;
+    text-align: center;
+
+    &:hover {
+      background-color: #235da3;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #cb4e28;
+      outline-offset: 3px;
+    }
+
+    &.active {
+      background-color: #fff;
+      color: #000;
+    }
+
+    &.left-tab {
+      border-right: 0;
+      border-radius: 25rem 0 0 25rem;
+    }
+
+    &.right-tab {
+      border-left: 0;
+      border-radius: 0 25rem 25rem 0;
+    }
+
+    .tab-icon-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 112rem;
+      height: 92rem;
+    }
+
+    .tab-blob {
+      position: absolute;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .tab-icon {
+      position: relative;
+      z-index: 1;
+      width: 70%;
+      height: 70%;
+      object-fit: contain;
+    }
+
+    .tab-text {
+      z-index: 2;
+      line-height: 1.15;
+    }
+  }
+
+  .all-tab {
+    position: absolute;
+    top: -50rem;
+    left: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 200rem;
+    height: 50rem;
+    margin: 0;
+    border-radius: 25rem 25rem 0 0;
+    background-color: var(--colorDarkBlue);
+    color: #fff;
+    box-sizing: border-box;
+    cursor: pointer;
+    font-size: clamp(16rem, 2vw, 30rem);
+    text-align: center;
+
+    &:hover {
+      background-color: #1e4a80;
+    }
+
+    &.active {
+      z-index: 2;
+      background-color: #fff;
+      color: #000;
+    }
+  }
+
+  .search-select-container {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
     margin: auto;
-    gap: 1rem;
-    flex-shrink:0
+    gap: 24rem;
+  }
+
+  .oral-histories-controls {
+    font-size: 24rem;
+    padding: 0.2em 0;
+  }
+
+  .oral-histories-search {
+    display: flex;
+    align-items: center;
+    width: min(45%, 520px);
+    min-width: 220px;
+    padding: 0.2em 0.5em;
+    border-radius: 6px;
+    background-color: #ededed;
+
+    &:focus-within {
+      box-shadow: 0 0 0 2px var(--colorLightBlue);
+    }
+
+    input {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      height: fit-content;
+      margin: auto;
+      padding: 0 1ch;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 0.9em;
+      font-family: var(--fontMontserrat);
+
+      &::placeholder {
+        color: #333;
+        font-size: 0.8em;
+      }
+    }
+  }
+
+  .oral-histories-search-icon {
+    flex: 0 0 1.1em;
+    width: 1.1em;
+    height: 1.1em;
+    background-image: url("../Discover/res/searchicon.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 60%;
+  }
+
+  .oral-histories-state-filter {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 1em;
+  }
+
+  .oral-histories-filter-label {
+    color: var(--colorDarkBlue);
+    font-size: 0.9em;
+    font-family: var(--fontMontserrat);
+  }
+
+  .oral-histories-state-select {
+    width: 300px;
+
+    .select__control {
+      min-height: 42px;
+      border: 1px solid #000;
+      border-radius: 6px;
+      box-shadow: none;
+      font-size: 0.8em;
+      font-family: var(--fontMontserrat);
+    }
+
+    .select__control:hover {
+      border-color: #000;
+    }
+
+    .select__menu {
+      z-index: 3;
+    }
+  }
+
+  .no-oral-history-results {
+    grid-column: 1 / -1;
+    padding: 2rem;
+    color: var(--colorDarkBlue);
+    font-family: var(--fontMontserrat);
+    text-align: center;
+  }
+
+  .oral-histories-pagination {
+    margin-top: 130rem;
+
+    .Research-Pagination a {
+      display: flex;
+      align-items: center;
+      padding: 0 0.25em;
+      color: #cadfee;
+      font-family: var(--fontBabasNeue);
+      font-size: 44rem;
+      font-weight: 400;
+      line-height: 1.5em;
+      transition: 0.1s;
+      box-sizing: border-box;
+    }
+  }
+}
+
+@media (max-width: 1000px) {
+  .oral-histories-page {
+    .tab-container {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-height: 0;
+      margin: 72px 16px 32px;
+      padding: 24px 16px;
+      border-width: 2px;
+      gap: 16px;
+    }
+
+    .tab-column {
+      position: static;
+      width: auto;
+      max-height: none;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .tab-button {
+      width: 100%;
+      height: auto;
+      min-height: 120px;
+      gap: 6px;
+      padding: 8px;
+      border-width: 2px;
+      font-size: 12px;
+
+      &.left-tab,
+      &.right-tab {
+        border: 2px solid #000;
+        border-radius: 12px;
+      }
+
+      .tab-icon-wrapper {
+        width: 58px;
+        height: 50px;
+      }
+    }
+
+    .all-tab {
+      top: -42px;
+      left: 50%;
+      width: 180px;
+      height: 42px;
+      border-radius: 12px 12px 0 0;
+      font-size: 16px;
+      transform: translateX(-50%);
+    }
+
+    .card-grid-container {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+
+    .search-select-container {
+      width: 100%;
+      gap: 16rem;
+    }
+
+    .oral-histories-search {
+      width: min(48%, 360px);
+      min-width: 180px;
+
+      input {
+        font-size: 16px;
+      }
+    }
+
+    .oral-histories-state-select {
+      width: 240px;
+    }
+
+    .oral-histories-pagination {
+      margin-top: 40px;
+    }
+
+    .OralHistories_Voice_container {
+      .centered-text {
+        font-size: 40px;
+      }
+
+      .item-right p {
+        font-size: 20px;
+      }
+    }
+  }
+}
+
+@media (min-width: 1001px) {
+  .oral-histories-page {
+    .search-select-container {
+      margin: 50rem auto 0;
+    }
+
+    .all-tab.active {
+      border-bottom: 0;
+    }
+  }
+}
+
+@media (max-width: 1000px) {
+  .oral-histories-page {
+    .tab-container {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 32px 16px 24px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      gap: 8px;
+    }
+
+    .tab-column {
+      display: contents;
+    }
+
+    .tab-button {
+      flex-direction: row;
+      justify-content: flex-start;
+      min-height: 64px;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid #142f45;
+      border-radius: 12px;
+      background-color: var(--colorDarkBlue);
+      font-size: 12px;
+      text-align: left;
+
+      &.left-tab,
+      &.right-tab {
+        border: 1px solid #142f45;
+        border-radius: 12px;
+      }
+
+      &.active {
+        border-color: var(--tab-accent, #b32525);
+        background-color: #fff4e8;
+        box-shadow: inset 4px 0 0 var(--tab-accent, #b32525);
+        color: var(--colorDarkBlue);
+      }
+
+      .tab-icon-wrapper {
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+      }
+
+      .tab-text {
+        flex: 1;
+        text-align: left;
+      }
+    }
+
+    .all-tab {
+      position: static;
+      grid-column: 1 / -1;
+      width: 100%;
+      height: auto;
+      min-height: 48px;
+      border: 2px solid #142f45;
+      border-radius: 12px;
+      font-size: 16px;
+      transform: none;
+
+      &.active {
+        border-color: #b32525;
+        background-color: #fff4e8;
+        box-shadow: inset 4px 0 0 #b32525;
+        color: var(--colorDarkBlue);
+      }
+    }
+
+    .card-grid-container {
+      padding-top: 8px;
+    }
+
+    .search-select-container {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .oral-histories-controls {
+      font-size: 16px;
+    }
+
+    .oral-histories-search {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .oral-histories-state-filter {
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .oral-histories-state-select {
+      width: min(280px, 68vw);
+    }
+
+    .OralHistories_Voice_container {
+      .centered-text {
+        position: relative;
+        font-size: 32px;
+      }
+
+      .item {
+        flex-direction: column;
+      }
+
+      .item-right p {
+        font-size: 16px;
+      }
+    }
+  }
+}
+
+@media (min-width: 561px) and (max-width: 1000px) {
+  .oral-histories-page {
+    .search-select-container {
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .oral-histories-search {
+      flex: 0 1 300px;
+      width: auto;
+      min-width: 180px;
+    }
+
+    .oral-histories-state-filter {
+      flex: 0 0 auto;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+
+    .oral-histories-state-select {
+      width: min(260px, 44vw);
+    }
+  }
 }

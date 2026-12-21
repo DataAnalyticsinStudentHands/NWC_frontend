@@ -1,184 +1,157 @@
 import { useState } from 'react';
-import leftIcon from '../../ResearchingNWC/res/Left Button.svg'
-import rightIcon from '../../ResearchingNWC/res/Right Button.svg'
-import '../../Discover/Discover.css'
+import leftIcon from '../../ResearchingNWC/res/Left Button.svg';
+import rightIcon from '../../ResearchingNWC/res/Right Button.svg';
 import stateTerritories from '../../../assets/stateTerritories.json';
-import { Pagination } from '../../../Components/Pagination/Pagination'
-import { Stack } from "../../../Components/Stack";
-import { Search } from "../../../Components/SearchBox/Search"
-import { Typography } from "../../../Components/Typography"
-import { StateSelect } from '../../../Components/StateSelect/StateSelect'
+import { Pagination } from '../../../Components/Pagination/Pagination';
+import { Search } from '../../../Components/SearchBox/Search';
+import { StateSelect } from '../../../Components/StateSelect/StateSelect';
 import DiscoverCard from '../../Discover/Components/DiscoverCard';
 
+const participantsPerPage = 6;
+const rolesPerPage = 5;
+const participantColors = ['yellow', 'blue', 'red', 'teal'];
+const stateCodes = Object.values(stateTerritories).map((state) => state.stateCode);
 
-export const ParticipantsTable = (props) => {
-  //States for pagination settings
+const words = (value) => value
+  ?.toLowerCase()
+  .replace(/[.,#!$%&;:{}=\-_`~()]/g, '')
+  .split(/\s+/)
+  .filter(Boolean) ?? [];
+
+export const ParticipantsTable = ({ cards = [], roles = [] }) => {
   const [currentPage, setCurrentPage] = useState(0);
   const [optionsCurrentPage, setOptionsCurrentPage] = useState(0);
-  const participantsPerPage = 6;
-  const optionsPerPage = 5;
-  const resetPagination = () => {
-    setCurrentPage(0)
-  }
-
-  const handlePageChange = (selectedPage) => {
-    setCurrentPage(selectedPage.selected);
-  };
-
-  //State for option selection
   const [selectedOption, setSelectedOption] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedStates, setSelectedStates] = useState([]);
+  const [filterValue, setFilterValue] = useState('');
 
-  const handleOptionsNext = () => {
-    if (endIndex < props.roles.length) {
-      setOptionsCurrentPage(optionsCurrentPage + 1);
-    }
-  };
-  
-  const handleOptionsPrevious = () => {
-    if (optionsCurrentPage > 0) {
-      setOptionsCurrentPage(optionsCurrentPage - 1);
-    }
-  };
+  const filterWords = words(selectedOption);
+  const appliedSearch = filterValue.trim().toLowerCase();
+  const filteredParticipants = cards.filter((participant) => {
+    const fullName = `${participant.firstname ?? ''} ${participant.lastname ?? ''}`.toLowerCase();
+    const matchesName = !appliedSearch || fullName.includes(appliedSearch);
+    const matchesState = selectedStates.length === 0 || selectedStates.some(
+      (state) => state.value === participant.state || state.label === participant.state
+    );
+    const participantRole = words(participant.role);
+    const matchesRole = filterWords.length === 0 || filterWords.every(
+      (word) => participantRole.includes(word)
+    );
 
-  const stateOptions = [] // Store states
-  Object.values(stateTerritories).forEach((state) => {
-      stateOptions.push({value: state.stateCode, label: state.state}) 
-  })
-
-  const [searchTerm, setSearchTerm] = useState(''); //State to store user input
-  const [selectedStates, setSelectedStates] = useState([]); // State to store selected states
-
-  const [searchButtonClicked, setSearchButtonClicked] = useState(false); //state for search button
-  const [filterValue, setFilterValue] = useState(''); // Store the filter value separately
-  const handleSearch = () => {
-    setSearchButtonClicked(true);
-    setFilterValue(searchTerm); // Update the filter value when the button is clicked
-    resetPagination();
-  };
-  
-  const handleReset = () => { //handler for reset button
-    setFilterValue('');
-    setSearchTerm(''); // Clear the search input
-    setSelectedStates([]); // Clear selected states
-    setSelectedOption(null); // Clear selected option
-    setSearchButtonClicked(false);
-    };
-
-  function removePunctuation(text) { //Removes punctuation and splits the string into separate words
-    if (!text) return [];
-    const newText = text.replace(/[.,#!$%&;:{}=\-_`~()]/g, '');
-    return newText.split(/\s+/);
-  }
-  //filters participants based on criteria
-  const filteredParticipants = props.cards.filter((item) => {
-    const nameMatches = (!searchButtonClicked || filterValue === '' || (filterValue && (item.firstname?.toLowerCase().includes(filterValue.toLowerCase()) || item.lastname?.toLowerCase().includes(filterValue.toLowerCase()))));
-    const stateMatches = selectedStates.length === 0 || selectedStates.some(selectedState => selectedState.label === item.state);
-  
-    const splitSelectedOption = removePunctuation(selectedOption);
-    const splitRole = removePunctuation(item[6]);
-  
-    const roleMatches = !selectedOption || splitSelectedOption.filter(word => splitRole.includes(word)).length >= 2;
-  
-    return nameMatches && stateMatches && roleMatches;
+    return matchesName && matchesState && matchesRole;
   });
-  //For Role Selection
-  const startIndex = optionsCurrentPage * optionsPerPage;
-  const endIndex = startIndex + optionsPerPage;
 
-  // Adjust participants rendering for Table 2: Participants
-  const startParticipantIndex = currentPage * participantsPerPage;
-  const endParticipantIndex = startParticipantIndex + participantsPerPage;
+  const pageCount = Math.ceil(filteredParticipants.length / participantsPerPage);
   const displayedParticipants = filteredParticipants.slice(
-    startParticipantIndex,
-    endParticipantIndex
+    currentPage * participantsPerPage,
+    (currentPage + 1) * participantsPerPage
   );
-    //handler for states
-  const handleStateChange = (selectedOptions) => {
-    setSelectedStates(selectedOptions);
+  const roleStart = optionsCurrentPage * rolesPerPage;
+  const visibleRoles = roles.slice(roleStart, roleStart + rolesPerPage);
+
+  const resetPagination = () => setCurrentPage(0);
+  const handlePageChange = ({ selected }) => setCurrentPage(selected);
+  const handleSearch = () => {
+    setFilterValue(searchTerm);
+    resetPagination();
+  };
+  const handleReset = () => {
+    setSearchTerm('');
+    setFilterValue('');
+    setSelectedStates([]);
+    setSelectedOption(null);
+    resetPagination();
+  };
+  const handleStateChange = (options) => {
+    setSelectedStates(options ?? []);
+    resetPagination();
+  };
+  const handleOptionClick = (option) => {
+    setSelectedOption((current) => current === option ? null : option);
     resetPagination();
   };
 
-  //handler for the role options
-  const handleOptionClick = (option) => {
-    // If the selected option is the same as the current selectedOption, clear the sort and remove the "bold" class
-    if (selectedOption === option) {
-      setSelectedOption(null); // Clear the selected option
-      // Optionally, you can reset the sort order here if needed
-    } else {
-      setSelectedOption(option); // Set the selected option
-      resetPagination();
-      // Optionally, you can set the sort order here if needed
-    }
-  };
-  
   return (
-      <>
-        <Stack spacing={6}>  {/* Options */}
+    <section className="oral-history-participants">
+      <div className="participant-role-filters">
+        <button
+          type="button"
+          className="role-page-button"
+          onClick={() => setOptionsCurrentPage((page) => Math.max(0, page - 1))}
+          disabled={optionsCurrentPage === 0}
+          aria-label="Previous participant roles"
+        >
+          <img src={leftIcon} alt="" />
+        </button>
+        {visibleRoles.map((role) => (
           <button
-            className="previous-button"
-            onClick={handleOptionsPrevious}
-            disabled={optionsCurrentPage === 0}
+            type="button"
+            key={role}
+            className={`header-cell ${selectedOption === role ? 'bold' : ''}`}
+            onClick={() => handleOptionClick(role)}
+            aria-pressed={selectedOption === role}
           >
-            <img src={leftIcon} alt="Previous" />
+            {role}
           </button>
-          {props.roles
-            .slice(
-              optionsCurrentPage * optionsPerPage,
-              (optionsCurrentPage + 1) * optionsPerPage
-            )
-            .map((option, index) => (
-              <span //Creates options to sort the participants
-                key={index}
-                className={`header-cell ${selectedOption === option ? 'bold' : ''}`}
-                onClick={() => handleOptionClick(option)}
-              >
-                <Typography type="paragraph-2" paddingLR="0" paddingTB="0"><span className="hoverable-text">{option}</span> </Typography>
-              </span>
-            ))}
-          <button
-            className="next-button"
-            onClick={handleOptionsNext}
-            disabled={endIndex >= props.roles.length}
-          >
-            <img src={rightIcon} alt="Next" />
-          </button>
-        </Stack>
-         
-        {/* Participants */}
-        <div className="participants-table">
-          <div className="search-row">
-          <div className="search-cell align-center"> {/* State select */}
-            <p className="filter-text">Filter by: </p>
-            <StateSelect css={' oral_history_select'} onSelect={handleStateChange} selectedOptions={selectedStates}/>
-          </div>
-          <div className="search-cell align-center">
-            <div className="discoverSearch_bar">
-            <Search placeholder="Search Participants by Name" value={searchTerm} onSearch={setSearchTerm}/>
-            <button type="button" className="button_reset" onClick={handleReset}>Reset</button>
-            <button type="button" className="button_search" onClick={handleSearch}>SEARCH</button>
-            </div>
-          </div>
-          </div>
-          <div className="discoverCards">
-            {filteredParticipants.length === 0 ? (
-              <p className="no-results">No results found</p>
-            ) : (
-              displayedParticipants.map((value) => (
-                <DiscoverCard
-                  key={Math.random()}
-                  color={["yellow", "blue", "red", "teal"][value.firstname.charCodeAt(0) % 4]}
-                  href={`/discover/${value.id}`}
-                  firstname={value.firstname}
-                  lastname={value.lastname}
-                  role={value.role}
-                  state={value.state}
-                  profilepic={value.profilepic}
-                />
-              ))
-            )}
-          </div>
+        ))}
+        <button
+          type="button"
+          className="role-page-button"
+          onClick={() => setOptionsCurrentPage((page) => page + 1)}
+          disabled={roleStart + rolesPerPage >= roles.length}
+          aria-label="Next participant roles"
+        >
+          <img src={rightIcon} alt="" />
+        </button>
       </div>
-      <div className="participants-pagination"> <Pagination pageCount={Math.ceil(filteredParticipants.length / participantsPerPage)} handlePageClick={handlePageChange}/> </div>
-    </>
+
+      <div className="participants-table">
+        <div className="search-row">
+          <div className="search-cell state-filter">
+            <p className="filter-text">Filter by:</p>
+            <StateSelect
+              css="oral_history_select"
+              states={stateCodes}
+              onSelect={handleStateChange}
+              selectedOptions={selectedStates}
+            />
+          </div>
+          <div className="search-cell participant-search">
+            <Search
+              placeholder="Search Participants by Name"
+              value={searchTerm}
+              onSearch={setSearchTerm}
+            />
+            <button type="button" className="button_reset" onClick={handleReset}>Reset</button>
+            <button type="button" className="button_search" onClick={handleSearch}>Search</button>
+          </div>
+        </div>
+
+        <div className="discoverCards">
+          {displayedParticipants.length === 0 ? (
+            <p className="no-results">No results found</p>
+          ) : displayedParticipants.map((participant) => {
+            const firstCharacter = participant.firstname?.charCodeAt(0) ?? 0;
+            return (
+              <DiscoverCard
+                key={participant.id}
+                color={participantColors[firstCharacter % participantColors.length]}
+                href={`/discover/${participant.id}`}
+                firstname={participant.firstname}
+                lastname={participant.lastname}
+                role={participant.role}
+                state={participant.state}
+                profilepic={participant.profilepic}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="participants-pagination">
+        <Pagination pageCount={pageCount} handlePageClick={handlePageChange} />
+      </div>
+    </section>
   );
 };

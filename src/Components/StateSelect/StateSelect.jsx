@@ -15,9 +15,11 @@ export const StateSelect = (props) => {
         options={stateOptions}
         onChange={props.onSelect}
         value={props.selectedOptions}
+        inputId={props.inputId}
         placeholder="State/Territory"
         className={props.css}
         classNamePrefix="select"
+        aria-label={props.ariaLabel}
       />
     )
 }
