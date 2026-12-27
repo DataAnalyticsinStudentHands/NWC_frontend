@@ -29,6 +29,7 @@ import PDFViewer from "./Pages/PDFViewer/PDFViewer";
 import { Resources } from "./Pages/HowToContribute/components/Resources";
 import OralHistories from "./Pages/OralHistories/OralHistories";
 import PageNotFound from "./Pages/404Page";
+import Codebook from "./Pages/Codebook/Codebook";
 
 const ScrollToTop = (props) => {
   const location = useLocation();
@@ -59,6 +60,7 @@ function Routing() {
           <Route path="discover" element={<Discover />} />
           <Route path="researchingNWC" element={<ResearchingNWC />} />
           <Route path="advancedSearch" element={<AdvancedSearch />} />
+          <Route path="codebook" element={<Codebook />} />
           {!enableProduction && (
             <Route path="oralhistories" element={<OralHistories />} />
           )}
